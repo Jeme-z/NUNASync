@@ -5,6 +5,12 @@ import { registerMediaIpcHandlers } from './ipc/mediaIpc'
 import { registerPlaybackIpcHandlers, unregisterPlaybackStateBridge } from './ipc/playbackIpc'
 import { agentProcessService } from './services/agentProcessService'
 
+// Electron's Linux prebuilt binary links libgtk-3.so.0 via DT_NEEDED, while
+// Chromium auto-selects GTK 4 on GNOME desktops and aborts on symbol collision.
+if (process.platform === 'linux' && !app.commandLine.hasSwitch('gtk-version')) {
+  app.commandLine.appendSwitch('gtk-version', '3')
+}
+
 let isQuitting = false
 
 function resolveProfileName(): string | null {
